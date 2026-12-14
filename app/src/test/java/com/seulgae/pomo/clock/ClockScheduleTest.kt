@@ -1,0 +1,65 @@
+package com.seulgae.pomo.clock
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ClockScheduleTest {
+    private val minute = 60_000L
+
+    @Test
+    fun `delay to next minute at 12h00m30s is 30000`() {
+        val now = 12 * 60 * minute + 30_000
+        assertEquals(30_000L, nextTickDelayMs(now, showSeconds = false))
+    }
+
+    @Test
+    fun `at exact minute boundary returns full minute`() {
+        assertEquals(60_000L, nextTickDelayMs(5 * minute, showSeconds = false))
+    }
+
+    @Test
+    fun `seconds mode delay at x_250 is 750`() {
+        assertEquals(750L, nextTickDelayMs(10_250, showSeconds = true))
+    }
+
+    @Test
+    fun `seconds mode at exact second returns 1000`() {
+        assertEquals(1_000L, nextTickDelayMs(10_000, showSeconds = true))
+    }
+
+    @Test
+    fun `12h format midnight shows 12`() {
+        assertEquals("12:05", formatTime(0, 5, 0, use24h = false, showSeconds = false))
+    }
+
+    @Test
+    fun `12h format afternoon drops leading zero`() {
+        assertEquals("1:07", formatTime(13, 7, 0, use24h = false, showSeconds = false))
+    }
+
+    @Test
+    fun `24h pads hours and minutes`() {
+        assertEquals("07:05", formatTime(7, 5, 0, use24h = true, showSeconds = false))
+    }
+
+    @Test
+    fun `seconds are appended when enabled`() {
+        assertEquals("23:59:09", formatTime(23, 59, 9, use24h = true, showSeconds = true))
+    }
+
+    @Test
+    fun `pixelShift stable within same 10 minute block`() {
+        assertEquals(pixelShift(120, 8), pixelShift(129, 8))
+    }
+
+    @Test
+    fun `pixelShift changes between blocks and stays in range`() {
+        val all = (0 until 24 * 60 step 10).map { pixelShift(it, 8) }
+        assertTrue(all.toSet().size > 1)
+        all.forEach { (x, y) ->
+            assertTrue(x in -8..8)
+            assertTrue(y in -8..8)
+        }
+    }
+}

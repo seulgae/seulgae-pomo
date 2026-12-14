@@ -1,0 +1,31 @@
+package com.seulgae.pomo.clock
+
+/**
+ * 다음 화면 갱신까지 기다릴 시간. 초 표시가 꺼져 있으면 다음 분 경계, 켜져 있으면 다음 초 경계.
+ * 고정 주기로 깨우지 않고 표시가 실제로 바뀌는 순간에만 한 번 깨운다.
+ * [nowMs]는 벽시계 시각(epoch ms). 시간대 오프셋은 분 단위이므로 경계 계산에 영향이 없다.
+ */
+fun nextTickDelayMs(nowMs: Long, showSeconds: Boolean): Long {
+    val period = if (showSeconds) 1_000L else 60_000L
+    return period - Math.floorMod(nowMs, period)
+}
+
+fun formatTime(hour: Int, minute: Int, second: Int, use24h: Boolean, showSeconds: Boolean): String {
+    val hm = if (use24h) {
+        "%02d:%02d".format(hour, minute)
+    } else {
+        val h12 = if (hour % 12 == 0) 12 else hour % 12
+        "%d:%02d".format(h12, minute)
+    }
+    return if (showSeconds) "$hm:%02d".format(second) else hm
+}
+
+/** 번인 방지용 위치 오프셋. 같은 10분 구간 안에서는 같은 값이라 추가 갱신을 만들지 않는다. */
+fun pixelShift(minuteOfDay: Int, rangePx: Int): Pair<Int, Int> {
+    if (rangePx <= 0) return 0 to 0
+    val block = minuteOfDay / 10
+    val span = rangePx * 2 + 1
+    val x = Math.floorMod(block * 7919 + 13, span) - rangePx
+    val y = Math.floorMod(block * 104729 + 71, span) - rangePx
+    return x to y
+}
