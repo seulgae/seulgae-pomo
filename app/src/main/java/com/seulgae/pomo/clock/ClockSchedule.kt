@@ -29,3 +29,11 @@ fun pixelShift(minuteOfDay: Int, rangePx: Int): Pair<Int, Int> {
     val y = Math.floorMod(block * 104729 + 71, span) - rangePx
     return x to y
 }
+
+const val MIN_BRIGHTNESS = 0.01f
+
+/** 시계 화면 밝기. 밤(22:00~06:59)에 "밤에 어둡게"가 켜져 있으면 최저 밝기. */
+fun clockBrightness(base: Float, dimAtNight: Boolean, hour: Int): Float {
+    val night = hour >= 22 || hour < 7
+    return if (dimAtNight && night) MIN_BRIGHTNESS else base.coerceIn(MIN_BRIGHTNESS, 1f)
+}

@@ -63,3 +63,33 @@ class ClockScheduleTest {
         }
     }
 }
+
+class ClockBrightnessTest {
+    @Test
+    fun `daytime uses configured brightness`() {
+        assertEquals(0.3f, clockBrightness(0.3f, dimAtNight = true, hour = 12), 0f)
+    }
+
+    @Test
+    fun `night with dim enabled uses minimum`() {
+        assertEquals(MIN_BRIGHTNESS, clockBrightness(0.3f, dimAtNight = true, hour = 23), 0f)
+        assertEquals(MIN_BRIGHTNESS, clockBrightness(0.3f, dimAtNight = true, hour = 6), 0f)
+    }
+
+    @Test
+    fun `night window ends at seven`() {
+        assertEquals(0.3f, clockBrightness(0.3f, dimAtNight = true, hour = 7), 0f)
+        assertEquals(0.3f, clockBrightness(0.3f, dimAtNight = true, hour = 21), 0f)
+    }
+
+    @Test
+    fun `night without dim keeps configured brightness`() {
+        assertEquals(0.3f, clockBrightness(0.3f, dimAtNight = false, hour = 2), 0f)
+    }
+
+    @Test
+    fun `brightness is clamped`() {
+        assertEquals(MIN_BRIGHTNESS, clockBrightness(0f, dimAtNight = false, hour = 12), 0f)
+        assertEquals(1f, clockBrightness(5f, dimAtNight = false, hour = 12), 0f)
+    }
+}
