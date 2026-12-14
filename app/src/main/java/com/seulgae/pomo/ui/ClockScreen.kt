@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -19,10 +20,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -35,6 +38,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.seulgae.pomo.R
+import com.seulgae.pomo.clock.adjustBrightness
 import com.seulgae.pomo.clock.clockBrightness
 import com.seulgae.pomo.clock.formatTime
 import com.seulgae.pomo.clock.nextTickDelayMs
@@ -55,14 +59,18 @@ private val DimText = Color(0xFF4A4A4A)
  * 화면이 보이지 않으면 갱신을 멈춘다.
  */
 @Composable
-fun ClockScreen(settings: Settings, onOpenSettings: () -> Unit) {
+fun ClockScreen(settings: Settings, onOpenSettings: () -> Unit, onBrightnessChange: (Float) -> Unit) {
     val nowMs = rememberClockTime(settings.showSeconds)
     val zone = ZoneId.systemDefault()
     val t = Instant.ofEpochMilli(nowMs).atZone(zone)
 
     val charging = rememberIsCharging(settings.keepOnOnlyWhenCharging)
     val keepOn = !settings.keepOnOnlyWhenCharging || charging
-    KeepScreenOn(enabled = keepOn, brightness = clockBrightness(settings.brightness, settings.dimAtNight, t.hour))
+    // 쓸어서 조절하는 동안의 밝기. 손을 떼면 저장한다.
+    var dragging by remember { mutableStateOf<Float?>(null) }
+    val brightness = dragging
+        ?: clockBrightness(settings.brightness, settings.dimAtNight, t.hour, settings.followSystemBrightness)
+    KeepScreenOn(enabled = keepOn, brightness = brightness)
     HideSystemBars()
 
     val (dx, dy) = pixelShift(t.hour * 60 + t.minute, rangePx = 6)
@@ -73,7 +81,18 @@ fun ClockScreen(settings: Settings, onOpenSettings: () -> Unit) {
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(Color.Black)
+            .pointerInput(settings.brightness) {
+                detectVerticalDragGestures(
+                    onDragStart = { dragging = settings.brightness },
+                    onDragEnd = { dragging?.let(onBrightnessChange); dragging = null },
+                    onDragCancel = { dragging?.let(onBrightnessChange); dragging = null },
+                ) { change, dragAmount ->
+                    change.consume()
+                    val current = dragging ?: settings.brightness
+                    dragging = adjustBrightness(current, -dragAmount / size.height)
+                }
+            },
     ) {
         val landscape = maxWidth > maxHeight
         val chars = if (settings.showSeconds) 8 else 5
@@ -98,10 +117,19 @@ fun ClockScreen(settings: Settings, onOpenSettings: () -> Unit) {
             Text(text = date, color = DimText, fontSize = (timeSize * 0.14f).coerceAtLeast(14f).sp)
         }
 
+        dragging?.let { level ->
+            Text(
+                text = stringResource(R.string.brightness_percent, (level * 100).toInt().coerceAtLeast(1)),
+                color = ClockText,
+                fontSize = 18.sp,
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = 32.dp),
+            )
+        }
+
         Text(
-            text = stringResource(R.string.settings),
-            color = DimText,
-            fontSize = 14.sp,
+            text = "⚙ " + stringResource(R.string.settings),
+            color = Color(0xFF6A6A6A),
+            fontSize = 15.sp,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .clickable(onClick = onOpenSettings)

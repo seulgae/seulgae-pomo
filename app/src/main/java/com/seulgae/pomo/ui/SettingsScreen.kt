@@ -86,6 +86,7 @@ fun SettingsScreen(
         }
 
         Section(stringResource(R.string.tab_pomodoro))
+        Text(stringResource(R.string.pomodoro_settings_hint), color = Hint, fontSize = 12.sp)
         Stepper(stringResource(R.string.focus_minutes), p.focusMin, 1..180) { d -> step(d) { c, x -> c.copy(focusMin = (c.focusMin + x).coerceIn(1, 180)) } }
         Stepper(stringResource(R.string.short_break_minutes), p.shortBreakMin, 1..60) { d -> step(d) { c, x -> c.copy(shortBreakMin = (c.shortBreakMin + x).coerceIn(1, 60)) } }
         Stepper(stringResource(R.string.long_break_minutes), p.longBreakMin, 1..120) { d -> step(d) { c, x -> c.copy(longBreakMin = (c.longBreakMin + x).coerceIn(1, 120)) } }
@@ -94,14 +95,18 @@ fun SettingsScreen(
         Section(stringResource(R.string.tab_clock))
         Toggle(stringResource(R.string.use_24h), settings.use24h) { v -> edit({ it.copy(use24h = v) }) }
         Toggle(stringResource(R.string.show_seconds), settings.showSeconds, stringResource(R.string.show_seconds_hint)) { v -> edit({ it.copy(showSeconds = v) }) }
-        Text(stringResource(R.string.brightness), color = Label, fontSize = 16.sp, modifier = Modifier.padding(top = 12.dp))
-        var brightness by remember(settings.brightness) { mutableStateOf(settings.brightness) }
-        Slider(
-            value = brightness,
-            onValueChange = { brightness = it },
-            onValueChangeFinished = { edit({ it.copy(brightness = brightness) }) },
-            valueRange = MIN_BRIGHTNESS..1f,
-        )
+        Toggle(stringResource(R.string.follow_system_brightness), settings.followSystemBrightness, stringResource(R.string.follow_system_brightness_hint)) { v -> edit({ it.copy(followSystemBrightness = v) }) }
+        if (!settings.followSystemBrightness) {
+            Text(stringResource(R.string.brightness), color = Label, fontSize = 16.sp, modifier = Modifier.padding(top = 12.dp))
+            Text(stringResource(R.string.brightness_swipe_hint), color = Hint, fontSize = 12.sp)
+            var brightness by remember(settings.brightness) { mutableStateOf(settings.brightness) }
+            Slider(
+                value = brightness,
+                onValueChange = { brightness = it },
+                onValueChangeFinished = { edit({ it.copy(brightness = brightness) }) },
+                valueRange = MIN_BRIGHTNESS..1f,
+            )
+        }
         Toggle(stringResource(R.string.dim_at_night), settings.dimAtNight, stringResource(R.string.dim_at_night_hint)) { v -> edit({ it.copy(dimAtNight = v) }) }
         Toggle(stringResource(R.string.charging_only), settings.keepOnOnlyWhenCharging, stringResource(R.string.charging_only_hint)) { v -> edit({ it.copy(keepOnOnlyWhenCharging = v) }) }
 

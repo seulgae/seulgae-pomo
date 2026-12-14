@@ -42,10 +42,15 @@ class PomodoroEngine(private val config: PomodoroConfig) {
     fun reset(s: PomodoroState): PomodoroState = paused(s.phase, s.completedFocus)
 
     /**
-     * 설정이 바뀌었을 때: 정지 중이고 아직 손대지 않은(이전 설정의 전체 길이 그대로인) 단계만 새 길이로 맞춘다.
+     * 설정이 바뀌었을 때(정지 중일 때만): 현재 단계의 길이가 바뀌었거나 아직 시작 전이면 새 길이로 처음부터.
+     * 다른 단계의 길이만 바뀌었고 이미 진행한 시간이 있으면 그대로 둔다. 실행 중이면 손대지 않는다.
      */
-    fun resizeIfUntouched(s: PomodoroState, previous: PomodoroEngine): PomodoroState =
-        if (!s.running && s.remainingMs == previous.lengthOf(s.phase)) s.copy(remainingMs = lengthOf(s.phase)) else s
+    fun resizeIfUntouched(s: PomodoroState, previous: PomodoroEngine): PomodoroState {
+        if (s.running) return s
+        val ownLengthChanged = lengthOf(s.phase) != previous.lengthOf(s.phase)
+        val untouched = s.remainingMs == previous.lengthOf(s.phase)
+        return if (ownLengthChanged || untouched) s.copy(remainingMs = lengthOf(s.phase)) else s
+    }
 
     fun remaining(s: PomodoroState, nowMs: Long): Long {
         val end = s.endAtMs

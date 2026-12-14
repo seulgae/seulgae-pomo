@@ -39,6 +39,7 @@ class SettingsRepository(context: Context) {
         val brightness = floatPreferencesKey("brightness")
         val dimAtNight = booleanPreferencesKey("dim_at_night")
         val chargingOnly = booleanPreferencesKey("keep_on_only_when_charging")
+        val followSystem = booleanPreferencesKey("follow_system_brightness")
 
         val phase = stringPreferencesKey("p_phase")
         val running = booleanPreferencesKey("p_running")
@@ -65,6 +66,7 @@ class SettingsRepository(context: Context) {
             p[K.brightness] = s.brightness.coerceIn(0.01f, 1f)
             p[K.dimAtNight] = s.dimAtNight
             p[K.chargingOnly] = s.keepOnOnlyWhenCharging
+            p[K.followSystem] = s.followSystemBrightness
         }
     }
 
@@ -138,6 +140,7 @@ class SettingsRepository(context: Context) {
             brightness = this[K.brightness] ?: d.brightness,
             dimAtNight = this[K.dimAtNight] ?: d.dimAtNight,
             keepOnOnlyWhenCharging = this[K.chargingOnly] ?: d.keepOnOnlyWhenCharging,
+            followSystemBrightness = this[K.followSystem] ?: d.followSystemBrightness,
         )
     }
 

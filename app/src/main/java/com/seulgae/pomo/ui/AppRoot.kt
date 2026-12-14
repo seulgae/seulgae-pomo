@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.repeatOnLifecycle
 import com.seulgae.pomo.R
+import kotlinx.coroutines.launch
 import com.seulgae.pomo.data.Settings
 import com.seulgae.pomo.data.SettingsRepository
 import com.seulgae.pomo.pomodoro.PomodoroController
@@ -51,6 +53,7 @@ fun AppRoot() {
     val todayDate = rememberTodayDate()
     val today by remember { repo.todayCount(todayDate) }.collectAsState(initial = 0)
 
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     var tab by rememberSaveable { mutableStateOf(Tab.CLOCK) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
 
@@ -62,18 +65,25 @@ fun AppRoot() {
         Column(Modifier.fillMaxSize().background(Color.Black)) {
             Box(Modifier.weight(1f)) {
                 when (tab) {
-                    Tab.CLOCK -> ClockScreen(settings, onOpenSettings = { showSettings = true })
+                    Tab.CLOCK -> ClockScreen(
+                        settings,
+                        onOpenSettings = { showSettings = true },
+                        onBrightnessChange = { level ->
+                            scope.launch { repo.update { it.copy(brightness = level, followSystemBrightness = false) } }
+                        },
+                    )
                     Tab.POMODORO -> Box(Modifier.fillMaxSize()) {
                         PomodoroScreen(pomodoro, settings, today, controller)
                         Text(
-                            stringResource(R.string.settings),
-                            color = Color(0xFF4A4A4A),
-                            fontSize = 14.sp,
+                            "⚙ " + stringResource(R.string.settings),
+                            color = Color(0xFF9A9A9A),
+                            fontSize = 16.sp,
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
-                                .padding(top = 24.dp)
+                                .statusBarsPadding()
+                                .padding(8.dp)
                                 .clickable { showSettings = true }
-                                .padding(16.dp),
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
                         )
                     }
                 }

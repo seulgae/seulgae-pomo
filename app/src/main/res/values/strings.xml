@@ -32,4 +32,9 @@
     <string name="battery_opt_hint">일부 폰은 절전 기능 때문에 뽀모도로 종료 알림이 늦을 수 있어요. 그럴 때만 이 앱을 최적화에서 제외해 주세요.</string>
     <string name="open_battery_settings">배터리 최적화 설정 열기</string>
     <string name="notification_denied_hint">알림이 꺼져 있어 타이머가 끝나도 알림이 오지 않아요. 휴대폰 설정에서 이 앱의 알림을 켜 주세요.</string>
+    <string name="brightness_percent">밝기 %1$d%%</string>
+    <string name="follow_system_brightness">폰 밝기 따르기</string>
+    <string name="follow_system_brightness_hint">켜면 알림창의 밝기 막대와 자동 밝기를 그대로 써요.</string>
+    <string name="brightness_swipe_hint">시계 화면에서 위아래로 쓸어도 바꿀 수 있어요.</string>
+    <string name="pomodoro_settings_hint">멈춰 있는 타이머에는 바로 적용돼요. 진행 중이면 리셋을 누르면 적용돼요.</string>
 </resources>

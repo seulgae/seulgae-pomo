@@ -93,3 +93,30 @@ class ClockBrightnessTest {
         assertEquals(1f, clockBrightness(5f, dimAtNight = false, hour = 12), 0f)
     }
 }
+
+class BrightnessControlTest {
+    @Test
+    fun `follow system returns no override`() {
+        assertEquals(FOLLOW_SYSTEM_BRIGHTNESS, clockBrightness(0.3f, dimAtNight = false, hour = 12, followSystem = true), 0f)
+    }
+
+    @Test
+    fun `night dim still wins over follow system`() {
+        assertEquals(MIN_BRIGHTNESS, clockBrightness(0.3f, dimAtNight = true, hour = 23, followSystem = true), 0f)
+    }
+
+    @Test
+    fun `swipe up by half the screen adds fifty percent`() {
+        assertEquals(0.6f, adjustBrightness(0.1f, dragUpFraction = 0.5f), 0.0001f)
+    }
+
+    @Test
+    fun `swipe down lowers and stays above minimum`() {
+        assertEquals(MIN_BRIGHTNESS, adjustBrightness(0.1f, dragUpFraction = -0.9f), 0f)
+    }
+
+    @Test
+    fun `swipe up stops at full`() {
+        assertEquals(1f, adjustBrightness(0.8f, dragUpFraction = 0.9f), 0f)
+    }
+}

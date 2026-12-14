@@ -32,8 +32,22 @@ fun pixelShift(minuteOfDay: Int, rangePx: Int): Pair<Int, Int> {
 
 const val MIN_BRIGHTNESS = 0.01f
 
-/** 시계 화면 밝기. 밤(22:00~06:59)에 "밤에 어둡게"가 켜져 있으면 최저 밝기. */
-fun clockBrightness(base: Float, dimAtNight: Boolean, hour: Int): Float {
+/** 창 밝기를 지정하지 않음(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE) = 폰 밝기를 따름. */
+const val FOLLOW_SYSTEM_BRIGHTNESS = -1f
+
+/**
+ * 시계 화면 밝기. 밤(22:00~06:59)에 "밤에 어둡게"가 켜져 있으면 최저 밝기.
+ * 그 외에 [followSystem]이면 폰 밝기를 그대로 쓴다.
+ */
+fun clockBrightness(base: Float, dimAtNight: Boolean, hour: Int, followSystem: Boolean = false): Float {
     val night = hour >= 22 || hour < 7
-    return if (dimAtNight && night) MIN_BRIGHTNESS else base.coerceIn(MIN_BRIGHTNESS, 1f)
+    return when {
+        dimAtNight && night -> MIN_BRIGHTNESS
+        followSystem -> FOLLOW_SYSTEM_BRIGHTNESS
+        else -> base.coerceIn(MIN_BRIGHTNESS, 1f)
+    }
 }
+
+/** 화면 높이 대비 위로 쓴 비율만큼 밝기를 바꾼다(아래로 쓸면 음수). */
+fun adjustBrightness(current: Float, dragUpFraction: Float): Float =
+    (current + dragUpFraction).coerceIn(MIN_BRIGHTNESS, 1f)

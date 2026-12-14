@@ -135,6 +135,15 @@ class ConfigChangeTest {
     }
 
     @Test
+    fun `paused phase whose own length changed restarts with new length`() {
+        val paused = old.pause(old.start(old.initial(), 0), 15 * min)
+        val new = PomodoroEngine(PomodoroConfig(focusMin = 1))
+        val r = new.resizeIfUntouched(paused, old)
+        assertEquals(1 * min, r.remainingMs)
+        assertEquals(Phase.FOCUS, r.phase)
+    }
+
+    @Test
     fun `partly used paused phase is kept`() {
         val paused = old.pause(old.start(old.initial(), 0), 15 * min)
         val new = PomodoroEngine(PomodoroConfig(longBreakMin = 30))

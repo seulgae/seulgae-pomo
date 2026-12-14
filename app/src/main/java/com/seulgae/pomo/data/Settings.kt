@@ -12,4 +12,6 @@ data class Settings(
     val dimAtNight: Boolean = false,
     /** 충전 중일 때만 시계 화면을 계속 켜 둔다. */
     val keepOnOnlyWhenCharging: Boolean = false,
+    /** 앱이 밝기를 정하지 않고 폰 밝기(자동 밝기 포함)를 따른다. */
+    val followSystemBrightness: Boolean = false,
 )
