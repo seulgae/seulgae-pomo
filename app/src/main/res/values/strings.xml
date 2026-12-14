@@ -2,4 +2,33 @@
 <resources>
     <string name="app_name">슬개 뽀모</string>
     <string name="settings">설정</string>
+    <string name="close">닫기</string>
+    <string name="tab_clock">시계</string>
+    <string name="tab_pomodoro">뽀모도로</string>
+    <string name="phase_focus">집중</string>
+    <string name="phase_short_break">휴식</string>
+    <string name="phase_long_break">긴 휴식</string>
+    <string name="today_count">오늘 완료 %1$d회</string>
+    <string name="start">시작</string>
+    <string name="pause">일시정지</string>
+    <string name="reset">리셋</string>
+    <string name="skip">건너뛰기</string>
+    <string name="exact_alarm_warning">정확한 알람 권한이 없어 종료 알림이 조금 늦을 수 있어요.</string>
+    <string name="focus_minutes">집중 (분)</string>
+    <string name="short_break_minutes">휴식 (분)</string>
+    <string name="long_break_minutes">긴 휴식 (분)</string>
+    <string name="long_break_every">긴 휴식 주기 (회)</string>
+    <string name="use_24h">24시간 표시</string>
+    <string name="show_seconds">초 표시</string>
+    <string name="show_seconds_hint">끄면 1분에 한 번만 화면을 다시 그려 배터리를 아껴요.</string>
+    <string name="brightness">시계 화면 밝기</string>
+    <string name="dim_at_night">밤에 어둡게</string>
+    <string name="dim_at_night_hint">22:00~07:00에는 가장 어둡게 표시해요.</string>
+    <string name="charging_only">충전 중일 때만 켜 두기</string>
+    <string name="charging_only_hint">충전기를 뽑으면 화면이 평소처럼 꺼져요.</string>
+    <string name="battery">배터리</string>
+    <string name="battery_opt_on">배터리 최적화: 적용 중</string>
+    <string name="battery_opt_off">배터리 최적화: 제외됨</string>
+    <string name="battery_opt_hint">일부 폰은 절전 기능 때문에 뽀모도로 종료 알림이 늦을 수 있어요. 그럴 때만 이 앱을 최적화에서 제외해 주세요.</string>
+    <string name="open_battery_settings">배터리 최적화 설정 열기</string>
 </resources>

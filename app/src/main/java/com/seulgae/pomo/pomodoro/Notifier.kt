@@ -38,7 +38,6 @@ class Notifier(context: Context) {
     private val nm = NotificationManagerCompat.from(ctx)
 
     fun ensureChannels() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val ko = isKorean()
         val manager = ctx.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
