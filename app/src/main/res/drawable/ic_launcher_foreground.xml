@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 토마토 모양 시계 -->
+    <path android:fillColor="#FFC96A5A"
+        android:pathData="M54,32a22,22 0,1 0,0.01 0z" />
+    <path android:fillColor="#FF5A9C82"
+        android:pathData="M54,26l4,6h-8z M46,30l8,3l8,-3l-3,5h-10z" />
+    <path android:fillColor="#FF000000"
+        android:pathData="M53,40h2.5v15h-2.5z M54,53.5l9,6l-1.3,2l-9,-6z" />
+</vector>
