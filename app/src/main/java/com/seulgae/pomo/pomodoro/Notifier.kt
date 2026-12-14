@@ -59,6 +59,13 @@ class Notifier(context: Context) {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
+    /** 종료 알림이 실제로 보이고 울릴 수 있는지(권한, 앱 알림, 채널 모두 켜짐). */
+    fun canAlert(): Boolean {
+        if (!canPost() || !nm.areNotificationsEnabled()) return false
+        val channel = nm.getNotificationChannel(CH_DONE) ?: return true
+        return channel.importance != NotificationManager.IMPORTANCE_NONE
+    }
+
     fun showRunning(state: PomodoroState) {
         val end = state.endAtMs ?: return
         if (!canPost()) return
@@ -75,6 +82,7 @@ class Notifier(context: Context) {
             .setWhen(wallEnd)
             .setUsesChronometer(true)
             .setChronometerCountDown(true)
+            .setTimeoutAfter((end - SystemClock.elapsedRealtime()).coerceAtLeast(1))
             .setContentIntent(openApp())
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
             .build()

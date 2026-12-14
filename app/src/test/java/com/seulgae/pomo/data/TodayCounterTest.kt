@@ -33,3 +33,18 @@ class TodayCounterTest {
         assertEquals(today to 1, TodayCounter.increment(null, 5, today))
     }
 }
+
+class MidnightTest {
+    @Test
+    fun `millis until next local midnight`() {
+        val zone = java.time.ZoneId.of("Asia/Seoul")
+        val now = java.time.ZonedDateTime.of(2026, 12, 14, 23, 59, 30, 0, zone).toInstant().toEpochMilli()
+        assertEquals(30_000L, millisUntilNextMidnight(now, zone))
+    }
+
+    @Test
+    fun `completion is credited to the moment the phase ended`() {
+        // 지금 벽시계 10:00:00, 부팅 후 5,000,000ms. 종료는 4,400,000ms(10분 전)였다.
+        assertEquals(1_000_000L - 600_000L, completionWallTime(nowWallMs = 1_000_000L, nowElapsedMs = 5_000_000L, endAtElapsedMs = 4_400_000L))
+    }
+}

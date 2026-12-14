@@ -15,6 +15,8 @@ class AlarmReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 PomodoroController(context).completeIfElapsed()
+            } catch (e: Exception) {
+                android.util.Log.w("SeulgaePomo", "failed to complete phase", e)
             } finally {
                 pending.finish()
             }

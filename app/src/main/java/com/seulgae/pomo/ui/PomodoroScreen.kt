@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -44,6 +45,7 @@ import com.seulgae.pomo.pomodoro.Phase
 import com.seulgae.pomo.pomodoro.PomodoroController
 import com.seulgae.pomo.pomodoro.PomodoroEngine
 import com.seulgae.pomo.pomodoro.PomodoroState
+import com.seulgae.pomo.pomodoro.Notifier
 import com.seulgae.pomo.data.Settings
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -64,9 +66,16 @@ fun PomodoroScreen(
     val s = state ?: engine.initial()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
-    // 화면이 보일 때: 알람이 늦었거나 누락됐으면 여기서 마무리.
+    // 화면이 보일 때: 알람이 늦었거나 누락됐으면 여기서 마무리하고, 권한 상태를 다시 확인한다.
+    val notifier = remember { Notifier(context) }
+    var canAlert by remember { mutableStateOf(true) }
+    var exactAllowed by remember { mutableStateOf(true) }
     LaunchedEffect(lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { controller.completeIfElapsed() }
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            canAlert = notifier.canAlert()
+            exactAllowed = controller.canScheduleExact()
+            controller.completeIfElapsed()
+        }
     }
 
     // 남은 시간 표시는 화면이 보이고 실행 중일 때만 1초 단위로 갱신.
@@ -88,6 +97,7 @@ fun PomodoroScreen(
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        canAlert = notifier.canAlert()
         scope.launch { controller.start() }
     }
     fun onStart() {
@@ -143,8 +153,12 @@ fun PomodoroScreen(
                     Text(stringResource(R.string.skip), color = Color(0xFFAAAAAA))
                 }
             }
-            if (!controller.canScheduleExact()) {
+            if (!canAlert) {
                 Spacer(Modifier.height(16.dp))
+                Text(stringResource(R.string.notification_denied_hint), color = Color(0xFFB08A50), fontSize = 13.sp)
+            }
+            if (!exactAllowed) {
+                Spacer(Modifier.height(8.dp))
                 Text(stringResource(R.string.exact_alarm_warning), color = Color(0xFFB08A50), fontSize = 13.sp)
             }
         }

@@ -123,3 +123,28 @@ class PomodoroEngineTest {
         assertEquals(3 * min, s.remainingMs)
     }
 }
+
+class ConfigChangeTest {
+    private val min = 60_000L
+    private val old = PomodoroEngine(PomodoroConfig())
+
+    @Test
+    fun `untouched paused phase takes new length`() {
+        val new = PomodoroEngine(PomodoroConfig(focusMin = 50))
+        assertEquals(50 * min, new.resizeIfUntouched(old.initial(), old).remainingMs)
+    }
+
+    @Test
+    fun `partly used paused phase is kept`() {
+        val paused = old.pause(old.start(old.initial(), 0), 15 * min)
+        val new = PomodoroEngine(PomodoroConfig(longBreakMin = 30))
+        assertEquals(paused, new.resizeIfUntouched(paused, old))
+    }
+
+    @Test
+    fun `running phase is kept`() {
+        val running = old.start(old.initial(), 0)
+        val new = PomodoroEngine(PomodoroConfig(focusMin = 50))
+        assertEquals(running, new.resizeIfUntouched(running, old))
+    }
+}

@@ -31,4 +31,5 @@
     <string name="battery_opt_off">Battery optimization: off for this app</string>
     <string name="battery_opt_hint">On some phones, power saving can delay the Pomodoro end alert. Only exclude this app if that happens.</string>
     <string name="open_battery_settings">Open battery optimization settings</string>
+    <string name="notification_denied_hint">Notifications are off, so you will not be alerted when the timer ends. Turn them on in your phone settings.</string>
 </resources>

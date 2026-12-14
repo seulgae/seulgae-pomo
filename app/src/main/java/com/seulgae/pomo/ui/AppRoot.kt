@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.repeatOnLifecycle
 import com.seulgae.pomo.R
 import com.seulgae.pomo.data.Settings
 import com.seulgae.pomo.data.SettingsRepository
@@ -47,7 +48,8 @@ fun AppRoot() {
     val controller = remember { PomodoroController(context) }
     val settings by repo.settings.collectAsState(initial = Settings())
     val pomodoro by repo.pomodoroState.collectAsState(initial = null)
-    val today by remember { repo.todayCount() }.collectAsState(initial = 0)
+    val todayDate = rememberTodayDate()
+    val today by remember { repo.todayCount(todayDate) }.collectAsState(initial = 0)
 
     var tab by rememberSaveable { mutableStateOf(Tab.CLOCK) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -100,4 +102,23 @@ private fun TabItem(label: String, selected: Boolean, modifier: Modifier, onClic
             .clickable(onClick = onClick)
             .padding(vertical = 14.dp),
     )
+}
+
+/**
+ * 오늘 날짜. 화면이 보이는 동안 자정에 한 번만 깨어나 바뀌고, 화면에 돌아올 때마다 다시 확인한다.
+ */
+@Composable
+private fun rememberTodayDate(): kotlinx.coroutines.flow.StateFlow<java.time.LocalDate> {
+    val flow = remember { kotlinx.coroutines.flow.MutableStateFlow(java.time.LocalDate.now()) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    androidx.compose.runtime.LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            while (true) {
+                val zone = java.time.ZoneId.systemDefault()
+                flow.value = java.time.LocalDate.now(zone)
+                kotlinx.coroutines.delay(com.seulgae.pomo.data.millisUntilNextMidnight(System.currentTimeMillis(), zone) + 1_000)
+            }
+        }
+    }
+    return flow
 }

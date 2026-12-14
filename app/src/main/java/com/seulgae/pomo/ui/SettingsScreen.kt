@@ -62,10 +62,14 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     fun edit(transform: (Settings) -> Settings, pomodoroChanged: Boolean = false) {
         scope.launch {
+            val previous = repo.currentSettings().pomodoro
             repo.update(transform)
-            if (pomodoroChanged) controller.onConfigChanged()
+            if (pomodoroChanged) controller.onConfigChanged(previous)
         }
     }
+    // 빠르게 여러 번 눌러도 누른 만큼 반영되도록 저장된 최신 값에 더한다.
+    fun step(delta: Int, apply: (com.seulgae.pomo.pomodoro.PomodoroConfig, Int) -> com.seulgae.pomo.pomodoro.PomodoroConfig) =
+        edit({ it.copy(pomodoro = apply(it.pomodoro, delta)) }, pomodoroChanged = true)
     val p = settings.pomodoro
 
     Column(
@@ -82,10 +86,10 @@ fun SettingsScreen(
         }
 
         Section(stringResource(R.string.tab_pomodoro))
-        Stepper(stringResource(R.string.focus_minutes), p.focusMin, 1..180) { v -> edit({ it.copy(pomodoro = it.pomodoro.copy(focusMin = v)) }, true) }
-        Stepper(stringResource(R.string.short_break_minutes), p.shortBreakMin, 1..60) { v -> edit({ it.copy(pomodoro = it.pomodoro.copy(shortBreakMin = v)) }, true) }
-        Stepper(stringResource(R.string.long_break_minutes), p.longBreakMin, 1..120) { v -> edit({ it.copy(pomodoro = it.pomodoro.copy(longBreakMin = v)) }, true) }
-        Stepper(stringResource(R.string.long_break_every), p.longBreakEvery, 1..12) { v -> edit({ it.copy(pomodoro = it.pomodoro.copy(longBreakEvery = v)) }, true) }
+        Stepper(stringResource(R.string.focus_minutes), p.focusMin, 1..180) { d -> step(d) { c, x -> c.copy(focusMin = (c.focusMin + x).coerceIn(1, 180)) } }
+        Stepper(stringResource(R.string.short_break_minutes), p.shortBreakMin, 1..60) { d -> step(d) { c, x -> c.copy(shortBreakMin = (c.shortBreakMin + x).coerceIn(1, 60)) } }
+        Stepper(stringResource(R.string.long_break_minutes), p.longBreakMin, 1..120) { d -> step(d) { c, x -> c.copy(longBreakMin = (c.longBreakMin + x).coerceIn(1, 120)) } }
+        Stepper(stringResource(R.string.long_break_every), p.longBreakEvery, 1..12) { d -> step(d) { c, x -> c.copy(longBreakEvery = (c.longBreakEvery + x).coerceIn(1, 12)) } }
 
         Section(stringResource(R.string.tab_clock))
         Toggle(stringResource(R.string.use_24h), settings.use24h) { v -> edit({ it.copy(use24h = v) }) }
@@ -113,12 +117,12 @@ private fun Section(title: String) {
 }
 
 @Composable
-private fun Stepper(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
+private fun Stepper(label: String, value: Int, range: IntRange, onStep: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, color = Label, fontSize = 16.sp, modifier = Modifier.weight(1f))
-        OutlinedButton(onClick = { onChange((value - 1).coerceIn(range)) }, enabled = value > range.first) { Text("−") }
+        OutlinedButton(onClick = { onStep(-1) }, enabled = value > range.first) { Text("−") }
         Text("$value", color = Label, fontSize = 18.sp, modifier = Modifier.width(52.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        OutlinedButton(onClick = { onChange((value + 1).coerceIn(range)) }, enabled = value < range.last) { Text("+") }
+        OutlinedButton(onClick = { onStep(1) }, enabled = value < range.last) { Text("+") }
     }
 }
 

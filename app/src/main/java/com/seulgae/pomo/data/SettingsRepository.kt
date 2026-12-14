@@ -16,6 +16,7 @@ import com.seulgae.pomo.pomodoro.PomodoroConfig
 import com.seulgae.pomo.pomodoro.PomodoroEngine
 import com.seulgae.pomo.pomodoro.PomodoroState
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.time.Instant
@@ -88,28 +89,35 @@ class SettingsRepository(context: Context) {
     }
 
     suspend fun savePomodoroState(s: PomodoroState) {
-        store.edit { p ->
-            p[K.phase] = s.phase.name
-            p[K.running] = s.running
-            if (s.endAtMs != null) p[K.endAt] = s.endAtMs else p.remove(K.endAt)
-            p[K.remaining] = s.remainingMs
-            p[K.completed] = s.completedFocus
-            p[K.bootCount] = currentBootCount()
-        }
+        store.edit { p -> p.writeState(s) }
+    }
+
+    private fun androidx.datastore.preferences.core.MutablePreferences.writeState(s: PomodoroState) {
+        this[K.phase] = s.phase.name
+        this[K.running] = s.running
+        if (s.endAtMs != null) this[K.endAt] = s.endAtMs else remove(K.endAt)
+        this[K.remaining] = s.remainingMs
+        this[K.completed] = s.completedFocus
+        this[K.bootCount] = currentBootCount()
     }
 
     suspend fun currentSettings(): Settings = settings.first()
 
-    fun todayCount(zone: () -> ZoneId = ZoneId::systemDefault): Flow<Int> = store.data.map { p ->
-        TodayCounter.countFor(p.storedDate(), p[K.todayCount] ?: 0, LocalDate.now(zone()))
+    /** [today]가 바뀔 때(자정, 화면 복귀)도 다시 계산되도록 날짜를 바깥에서 받는다. */
+    fun todayCount(today: Flow<LocalDate>): Flow<Int> = combine(store.data, today) { p, date ->
+        TodayCounter.countFor(p.storedDate(), p[K.todayCount] ?: 0, date)
     }
 
-    suspend fun addCompletion(nowMs: Long, zone: ZoneId) {
-        val today = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
+    /** 다음 단계 저장과 완료 횟수 증가를 한 트랜잭션으로 처리한다. [focusEndedAtWallMs]가 null이면 횟수는 그대로. */
+    suspend fun completePhase(next: PomodoroState, focusEndedAtWallMs: Long?, zone: ZoneId) {
         store.edit { p ->
-            val (date, count) = TodayCounter.increment(p.storedDate(), p[K.todayCount] ?: 0, today)
-            p[K.todayDate] = date.toString()
-            p[K.todayCount] = count
+            p.writeState(next)
+            if (focusEndedAtWallMs != null) {
+                val day = Instant.ofEpochMilli(focusEndedAtWallMs).atZone(zone).toLocalDate()
+                val (date, count) = TodayCounter.increment(p.storedDate(), p[K.todayCount] ?: 0, day)
+                p[K.todayDate] = date.toString()
+                p[K.todayCount] = count
+            }
         }
     }
 
